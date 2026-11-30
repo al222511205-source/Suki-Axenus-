@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biblioteca — Suki & Axenus</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; background-color: #f6f1e7; font-family: 'Poppins', sans-serif; color: #2c1e16; padding: 40px 20px; line-height: 1.6; }
+    .contenedor-principal { max-width: 1000px; margin: 0 auto; }
+    
+    header { text-align: center; margin-bottom: 40px; }
+    h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 2.8rem); color: #3e2718; margin-bottom: 10px; }
+    .subtitulo { color: #785e49; font-size: 1.05rem; }
+
+    .buscador { display: flex; gap: 12px; max-width: 680px; margin: 0 auto 40px; background: #fffdf9; padding: 10px; border-radius: 12px; border: 1px solid #dfd3c0; box-shadow: 0 6px 18px rgba(62, 39, 24, 0.08); }
+    .buscador input { flex: 1; padding: 12px 14px; font-size: 16px; color: #2c1e16; background: transparent; border: none; outline: none; font-family: inherit; }
+    .buscador button { padding: 11px 24px; font-size: 15px; font-weight: 600; background: #1b5e43; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-family: inherit; transition: background 0.2s; }
+    .buscador button:hover { background: #144732; }
+
+    h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: #3e2718; margin-bottom: 20px; border-bottom: 2px solid #e6dccb; padding-bottom: 10px; margin-top: 40px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 24px; }
+    .grid > p { grid-column: 1 / -1; text-align: center; color: #6b5646; font-weight: 500; padding: 2rem; }
+
+    .tarjeta { display: flex; flex-direction: column; background: #fffdf9; padding: 16px; border-radius: 12px; border: 1px solid #e6dccb; box-shadow: 0 6px 14px rgba(62, 39, 24, 0.07); transition: transform 0.2s, box-shadow 0.2s; }
+    .tarjeta:hover { transform: translateY(-5px); box-shadow: 0 12px 24px rgba(62, 39, 24, 0.13); }
+    .tarjeta img { width: 100%; height: 260px; object-fit: cover; border-radius: 6px; background: #ece3d5; margin-bottom: 12px; }
+    .tarjeta h3 { font-size: 15px; font-weight: 600; color: #2c1e16; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .tarjeta p { font-size: 13px; color: #785e49; margin-bottom: 12px; }
+
+    .btn-guardar { width: 100%; padding: 10px; border: none; border-radius: 8px; background: #b45309; color: #fff; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.2s; margin-top: auto; }
+    .btn-guardar:hover { background: #92400e; }
+
+    .estrellas { display: flex; gap: 4px; font-size: 24px; cursor: pointer; margin-bottom: 12px; }
+    .estrellas span { color: #d1d5db; transition: color 0.2s, transform 0.1s; }
+    .estrellas span.activa { color: #fbbf24; }
+    .estrellas span:hover { transform: scale(1.2); }
+
+    .volver { display: block; width: fit-content; margin: 40px auto 0; padding: 14px 36px; border-radius: 10px; background: #fff; color: #2c1e16; font-weight: 600; text-decoration: none; border: 1px solid #e6dccb; transition: all 0.2s; }
+    .volver:hover { background: #1b5e43; color: #fff; border-color: #1b5e43; }
+  </style>
+</head>
+<body>
+  <div class="contenedor-principal">
+    <header>
+      <h1>Mi Biblioteca</h1>
+      <p class="subtitulo">Busca, guarda y califica tus libros favoritos</p>
+    </header>
+
+    <div class="buscador">
+      <input type="text" id="inputBusqueda" placeholder="Escribe un título o autor (ej. Orgullo y prejuicio)...">
+      <button id="btnBuscar" type="button">Buscar</button>
+    </div>
+
+    <h2>Resultados de búsqueda</h2>
+    <div id="resultados" class="grid">
+      <p>Escribe algo para empezar a buscar...</p>
+    </div>
+
+    <h2>Mis libros guardados 🌟</h2>
+    <div id="guardados" class="grid">
+      <p>Aún no has guardado ningún libro.</p>
+    </div>
+
+    <a href="menu.html" class="volver">← Volver al menú principal</a>
+  </div>
+
+  <script>
+    const inputBusqueda = document.getElementById('inputBusqueda');
+    const btnBuscar = document.getElementById('btnBuscar');
+    const contenedorResultados = document.getElementById('resultados');
+    const contenedorGuardados = document.getElementById('guardados');
+    const STORAGE_KEY = 'biblioteca_libros';
+    
+    const SIN_PORTADA = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="150" height="220" viewBox="0 0 150 220"><rect width="150" height="220" fill="#d1d5db"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#4b5563" font-family="sans-serif" font-size="14">Sin portada</text></svg>`);
+
+    async function buscarLibros() {
+      const texto = inputBusqueda.value.trim(); if (!texto) return;
+      contenedorResultados.innerHTML = '<p>Buscando libros...</p>';
+      try {
+        const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(texto)}&limit=12`;
+        const res = await fetch(url); if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const datos = await res.json(); mostrarResultados(datos.docs || []);
+      } catch (err) { contenedorResultados.innerHTML = '<p>Ocurrió un error al conectar con el servidor.</p>'; }
+    }
+
+    function mostrarResultados(lista) {
+      contenedorResultados.innerHTML = '';
+      if (lista.length === 0) { contenedorResultados.innerHTML = '<p>No se encontraron libros con ese nombre.</p>'; return; }
+      lista.forEach(libro => {
+        const titulo = libro.title || 'Título no disponible';
+        const autor = libro.author_name ? libro.author_name[0] : 'Autor desconocido';
+        const portada = libro.cover_i ? `https://covers.openlibrary.org/b/id/${libro.cover_i}-M.jpg` : SIN_PORTADA;
+        const idLibro = libro.key || titulo;
+
+        const card = document.createElement('div'); card.className = 'tarjeta';
+        card.innerHTML = `<img src="${portada}" alt="${titulo}" onerror="this.src='${SIN_PORTADA}'"><h3>${titulo}</h3><p>${autor}</p><button class="btn-guardar" data-id="${idLibro}" data-titulo="${titulo}" data-autor="${autor}" data-portada="${portada}">Guardar en mi biblioteca</button>`;
+        contenedorResultados.appendChild(card);
+      });
+      contenedorResultados.querySelectorAll('.btn-guardar').forEach(btn => {
+        btn.addEventListener('click', (e) => { const d = e.target.dataset; guardarLibro(d.id, d.titulo, d.autor, d.portada); });
+      });
+    }
+
+    function leerGuardados() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; } }
+
+    function guardarLibro(id, titulo, autor, portada) {
+      const guardados = leerGuardados();
+      if (guardados.some(libro => libro.id === id)) return alert('Este libro ya está en tu biblioteca.');
+      guardados.push({ id, titulo, autor, portada, estrellas: 0 });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(guardados));
+      pintarGuardados(); alert('¡Libro guardado con éxito! 🌟');
+    }
+
+    function pintarGuardados() {
+      const guardados = leerGuardados(); contenedorGuardados.innerHTML = '';
+      if (guardados.length === 0) { contenedorGuardados.innerHTML = '<p>Aún no has guardado ningún libro.</p>'; return; }
+      guardados.forEach((libro, index) => {
+        const card = document.createElement('div'); card.className = 'tarjeta';
+        let estrellasHTML = '<div class="estrellas" data-index="' + index + '">';
+        for (let i = 1; i <= 5; i++) { estrellasHTML += `<span class="${i <= libro.estrellas ? 'activa' : ''}" data-valor="${i}">★</span>`; }
+        estrellasHTML += '</div>';
+        card.innerHTML = `<img src="${libro.portada}" alt="${libro.titulo}" onerror="this.src='${SIN_PORTADA}'"><h3>${libro.titulo}</h3><p>${libro.autor}</p>${estrellasHTML}<button class="btn-borrar" data-id="${libro.id}" style="background:#b85c5c; color:#fff; border:none; border-radius:8px; padding:8px; cursor:pointer; margin-top:10px; font-family:inherit;">Eliminar</button>`;
+        contenedorGuardados.appendChild(card);
+      });
+
+      contenedorGuardados.querySelectorAll('.estrellas').forEach(contEstrellas => {
+        const indexLibro = contEstrellas.dataset.index;
+        contEstrellas.querySelectorAll('span').forEach(star => {
+          star.addEventListener('click', (e) => {
+            const valor = parseInt(e.target.dataset.valor);
+            const guardados = leerGuardados(); guardados[indexLibro].estrellas = valor;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(guardados)); pintarGuardados();
+          });
+        });
+      });
+
+      contenedorGuardados.querySelectorAll('.btn-borrar').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = e.target.dataset.id; const guardados = leerGuardados();
+          const nuevos = guardados.filter(libro => libro.id !== id);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(nuevos)); pintarGuardados();
+        });
+      });
+    }
+
+    btnBuscar.addEventListener('click', buscarLibros);
+    inputBusqueda.addEventListener('keydown', e => { if (e.key === 'Enter') buscarLibros(); });
+    pintarGuardados();
+  </script>
+</body>
+</html>

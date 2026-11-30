@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menú — Suki & Axenus</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; font-family: 'Poppins', sans-serif; background-color: #eac375; color: #2b1a12; text-align: center; padding: 60px 20px; }
+    h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 40px; color: #2b1a12; }
+    .contenedor { display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; max-width: 1000px; margin: 0 auto 40px; }
+    
+    .recuadro { display: flex; flex-direction: column; background: #fffaf2; width: 280px; border-radius: 16px; box-shadow: 0 8px 24px rgba(43, 26, 18, 0.1); overflow: hidden; text-decoration: none; color: inherit; transition: transform 0.3s, box-shadow 0.3s; }
+    .recuadro:hover { transform: translateY(-8px); box-shadow: 0 16px 32px rgba(43, 26, 18, 0.15); }
+    .espacio-imagen { width: 100%; height: 180px; object-fit: cover; display: block; border-bottom: 3px solid #c65a2e; }
+    .contenido { padding: 24px; display: flex; flex-direction: column; align-items: center; }
+    .contenido h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 8px; }
+    .contenido p { font-size: 0.95rem; color: #6b5344; margin-bottom: 20px; }
+    .btn-siguiente { padding: 10px 24px; border-radius: 8px; background: #2b1a12; color: #fff; font-size: 0.9rem; font-weight: 600; transition: background 0.2s; }
+    .recuadro:hover .btn-siguiente { background: #c65a2e; }
+    
+    .volver { display: inline-block; padding: 12px 28px; border-radius: 10px; background: #fffaf2; color: #2b1a12; font-weight: 600; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: all 0.2s; }
+    .volver:hover { background: #2b1a12; color: #fff; }
+  </style>
+</head>
+<body>
+  <h1>¿Qué deseas hacer hoy?</h1>
+
+  <div class="contenedor">
+    <a href="juegos.html" class="recuadro">
+      <img src="img/videogm.jpg" alt="Videojuegos" class="espacio-imagen">
+      <div class="contenido">
+        <h3>Videojuegos</h3>
+        <p>Renta títulos para PC y consola.</p>
+        <span class="btn-siguiente">Ver catálogo →</span>
+      </div>
+    </a>
+
+    <a href="cafeteria.html" class="recuadro">
+      <img src="img/caf.jpg" alt="Cafetería" class="espacio-imagen">
+      <div class="contenido">
+        <h3>Cafetería</h3>
+        <p>Café de especialidad y postres.</p>
+        <span class="btn-siguiente">Ver menú →</span>
+      </div>
+    </a>
+
+    <a href="libros.html" class="recuadro">
+      <img src="img/libros.jpeg" alt="Libros" class="espacio-imagen">
+      <div class="contenido">
+        <h3>Biblioteca</h3>
+        <p>Busca, guarda y califica libros.</p>
+        <span class="btn-siguiente">Explorar →</span>
+      </div>
+    </a>
+  </div>
+
+  <a href="index.html" class="volver">← Volver a la portada</a>
+</body>
+</html>
